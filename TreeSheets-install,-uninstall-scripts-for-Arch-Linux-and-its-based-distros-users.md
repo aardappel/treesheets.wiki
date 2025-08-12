@@ -53,8 +53,11 @@ sudo update-desktop-database /usr/share/applications 2>/dev/null
 ```
 * Run that script in that folder: `sh treesheets-install.sh` - you will be asked also user password in sudo group.
 * When it is finished, you can use TreeSheets from main menu
+
+# Updating TreeSheets
 * When new version of TreeSheets comes out, delete from download folder old version of *.deb file and download new one. Be careful to have only one *.deb file in your download folder, e.g. ~/Downloads/treesheets/ - it's good to have independent subfolder for TreeSheets to ensure you have only one *.deb in that folder before running installation script.
 * Then run installation script again, this will overwrite old version.
+No need to remove old version before updating to newer one - installation script will also upgrade and overwrite an old version.
 
 # Uninstallation
 Save following script as `treesheets-remove.sh` and run it whenever you need remove TreeSheets: `sh treesheets-remove.sh`
