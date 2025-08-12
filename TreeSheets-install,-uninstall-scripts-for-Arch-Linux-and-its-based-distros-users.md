@@ -24,7 +24,7 @@ sudo cp usr/share/icons/hicolor/scalable/apps/com.strlen.TreeSheets.svg /usr/sha
 sudo chown root:root /usr/share/icons/hicolor/scalable/apps/com.strlen.TreeSheets.svg
 sudo gtk-update-icon-cache -f -t /usr/share/icons/hicolor
 
-# uncomment if prefer copy also languages, add new languages as they come out
+# select following lines and uncomment in Geany with CTRL+E if prefer copy also languages, add new languages as they come out
 #~ sudo cp usr/share/locale/de/LC_MESSAGES/ts.mo /usr/share/locale/de/LC_MESSAGES/ts.mo
 #~ sudo chown root:root /usr/share/locale/de/LC_MESSAGES/ts.mo
 #~ sudo cp usr/share/locale/fr_FR/LC_MESSAGES/ts.mo /usr/share/locale/fr_FR/LC_MESSAGES/ts.mo
