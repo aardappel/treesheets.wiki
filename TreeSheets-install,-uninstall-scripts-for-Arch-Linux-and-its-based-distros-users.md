@@ -1,6 +1,6 @@
 # Installing TreeSheets
 * As https://aur.archlinux.org/packages/treesheets-bin is outdated, also [Flatpak version](https://flathub.org/apps/com.strlen.TreeSheets) is often outdated, current scripts are created to install latest version.
-* [Download](https://github.com/aardappel/treesheets/releases) latest version of TreeSheets as *.deb file, e.g. your downloads folder, you can create even subfolder to ensure you have only one *.deb in that folder, you just downloaded. e.g. ~/Downloads/treesheets/
+* [Download](https://github.com/aardappel/treesheets/releases) latest version of TreeSheets as *.deb file, e.g. your downloads folder, you can create even subfolder to ensure you have only one *.deb in that folder, you just downloaded. e.g. `~/Downloads/treesheets/`
 * Create following script e.g. `treesheets-install.sh` into same folder, where you downloaded *.deb file
 ```
 #!/bin/sh
