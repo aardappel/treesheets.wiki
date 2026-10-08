@@ -2,7 +2,7 @@ This is a page for Lobster scripts contributed by users.
 
 ### `AddAscendingRowNumbers.lobster`
 
-This script fills the first column of a selection with ascending numbers.
+This script fills the first column of a selection with _N_ rows with ascending numbers from 1 to _N_.
 
 <img width="125" height="166" alt="image" src="https://github.com/user-attachments/assets/131480c3-1742-4d73-802c-ce1af9e1ea2a" />
 
@@ -25,7 +25,7 @@ ts.set_status_message("Filled the first column of {size[1]} rows with ascending 
 
 ### `AddDescendingRowNumbers.lobster`
 
-This script fills the first column of a selection with descending numbers.
+This script fills the first column of a selection with _N_ rows with descending numbers from _N_ to 1.
 
 <img width="125" height="166" alt="image" src="https://github.com/user-attachments/assets/7a3719a2-cfe9-4fc4-8448-50d9a2476fce" />
 
@@ -48,7 +48,7 @@ ts.set_status_message("Filled the first column of {size[1]} rows with ascending 
 
 ### `AlternatingRowColors.lobster`
 
-This script applies alternating row colors to a selection.
+This script applies alternating row colors (both hardcoded in the script) to a selection.
 
 <img width="125" height="166" alt="image" src="https://github.com/user-attachments/assets/3e113a82-cbd4-419b-8d6c-dd728e873e66" />
 
@@ -79,7 +79,7 @@ ts.set_status_message("Applied alternating row colors to {size[1]} rows")
 
 ### `FormatAsTable.lobster`
 
-This script formats a selection as a table, MS Excel-style.
+This script formats a selection as a table (with hardcoded colors), MS Excel-style.
 
 <img width="129" height="166" alt="image" src="https://github.com/user-attachments/assets/e76d475e-72f5-4845-a8de-7b53c4dce9c5" />
 
