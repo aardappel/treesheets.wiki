@@ -142,7 +142,7 @@ Change the format string to your liking (it takes the usual strftime codes, e.g.
 
 <img width="101" height="74" alt="image" src="https://github.com/user-attachments/assets/abf3b684-ed1c-4d3c-86a6-1105bb793b16" />
 
-```
+```lobster
 ts.goto_selection()
 var time = date_time_string_format("%H:%M")
 // ts.set_style_bits(4)
