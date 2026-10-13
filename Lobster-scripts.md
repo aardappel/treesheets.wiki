@@ -167,6 +167,24 @@ Two settings at the top of the script choose the years:
 To use it, save the script as `Calendar.lobster` and run it with **Script > Run...**, or add it to the Script menu with **Script > Add...** (Ctrl+Alt+L). The month and weekday names are in two arrays at the top of the script, so they are easy to translate, and the colors are defined right below them.
 
 ```lobster
+## Calendar of one or more years
+
+This Lobster script creates a calendar in a new TreeSheets document. The 12 months of a year are laid out in a grid (3×4 by default), and each month is a sub-grid with:
+
+- the ISO 8601 calendar week (CW) in front of every week, so the first days of January can belong to the last week of the previous year
+- weeks starting on Monday
+- Saturdays in light orange and Sundays in light red
+- today's date in bold
+
+Three settings at the top of the script choose the years and the layout:
+
+- `year`: the year of the calendar, e.g. `let year = 2030`, or `0` for the current year
+- `years`: how many years to add after `year` (e.g. `2` for this year and the next two), before it (e.g. `-2` for the two previous years and this year), or `0` for just `year`. With more than one year, the years are placed one below the other.
+- `columns`: how many months side by side, e.g. `3` for 3×4 months, `4` for 4×3, `6` for 6×2, `12` for all months in one row or `1` for one column
+
+To use it, run it with **Script > Run Code...** (TreeSheets 2.11 or newer): paste it there and press **Run**, or save it with **Save and Add to Menu** to keep it in the Script menu. You can also save it as `Calendar.lobster` and use **Script > Run File...** or **Script > Add to Menu...**. The month and weekday names are in two arrays at the top of the script, so they are easy to translate, and the colors are defined right below them.
+
+```lobster
 // This example script creates a calendar of one or more years in a new document.
 
 // Each month is a grid with the ISO 8601 calendar week (CW) in front of every week, Saturdays and
@@ -178,6 +196,7 @@ import color
 let year = 0  // The year of the calendar, e.g. 2030, or 0 for the current year.
 // How many years to add after (e.g. 2) or before (e.g. -2) year, or 0 for just year.
 let years = 0
+let columns = 3  // How many months side by side, e.g. 3 for a grid of 3 x 4 months.
 
 let month_names = [ "January", "February", "March", "April", "May", "June", "July", "August",
                     "September", "October", "November", "December" ]
@@ -223,7 +242,7 @@ def set_cell(col, row, text, background, stylebits):
     ts.set_style_bits(stylebits)
     ts.goto_parent()
 
-// Fills the 3 x 4 grid of the current cell with the months of year y.
+// Fills the grid of the current cell with the months of year y.
 def create_months(y):
     let today_of_y = if y == this_year: today else: -1
     var first = 0  // Day of the year of the first day of the month.
@@ -247,22 +266,23 @@ def create_months(y):
         ts.goto_parent()
         first += days
 
+let month_rows = (12 + columns - 1) / columns
 let first_year = (if year > 0: year else: this_year) + min(years, 0)
 let count = abs(years) + 1
 if count == 1:
-    ts.new_document(3, 4)
+    ts.new_document(columns, month_rows)
     ts.goto_root()
     create_months(first_year)
     ts.set_status_message("Created the calendar of {first_year}")
 else:
-    // One year below the other, each with its 3 x 4 grid of months.
+    // One year below the other, each with its grid of months.
     ts.new_document(1, count)
     ts.goto_root()
     for(count) i:
         ts.goto_child(i)
         ts.set_text(string(first_year + i))
         ts.set_style_bits(1)
-        ts.create_grid(3, 4)
+        ts.create_grid(columns, month_rows)
         create_months(first_year + i)
         ts.goto_parent()
     ts.set_status_message("Created the calendar of {first_year} to {first_year + count - 1}")
