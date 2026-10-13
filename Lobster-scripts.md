@@ -150,109 +150,24 @@ ts.set_text(time)
 ts.select()
 ```
 
-### Calendar of the current year
+### Calendar of one or more years
 
-This Lobster script creates a calendar of the current year in a new TreeSheets document. The 12 months are laid out in a 3×4 grid, and each month is a sub-grid with:
-
-- the ISO 8601 calendar week (CW) in front of every week, so the first days of January can belong to the last week of the previous year
-- weeks starting on Monday
-- Saturdays in light orange and Sundays in light red
-- today's date in bold
-
-To use it, save the script as `Calendar.lobster` and run it with **Script > Run...**, or add it to the Script menu with **Script > Add...** (Ctrl+Alt+L). The month and weekday names are in two arrays at the top of the script, so they are easy to translate, and the colors are defined right below them.
-
-```lobster
-// This example script creates a calendar of the current year in a new document.
-
-// Each month is a grid with the ISO 8601 calendar week (CW) in front of every week, Saturdays and
-// Sundays are colorized, and today is bold.
-
-import std
-import color
-
-let month_names = [ "January", "February", "March", "April", "May", "June", "July", "August",
-                    "September", "October", "November", "December" ]
-let day_names = [ "Mo", "Tu", "We", "Th", "Fr", "Sa", "Su" ]
-let header_color = color { 0.85, 0.85, 0.85, 1.0 }
-let saturday_color = color { 1.0, 0.9, 0.75, 1.0 }
-let sunday_color = color { 1.0, 0.75, 0.75, 1.0 }
-
-def is_leap(y): return y % 4 == 0 and y % 100 != 0 or y % 400 == 0
-def days_in_year(y): return if is_leap(y): 366 else: 365
-def days_in_month(y, m): return [ 31, if is_leap(y): 29 else: 28, 31, 30, 31, 30, 31, 31, 30, 31,
-                                   30, 31 ][m]
-
-// Find the year and day of the year (0 = January 1st) of today, counting from 1970-01-01.
-var year = 1970
-var today = ts.get_current_time() / 86400000
-var jan1 = 0  // Days from 1970-01-01 to January 1st of year.
-while today >= days_in_year(year):
-    today -= days_in_year(year)
-    jan1 += days_in_year(year)
-    year++
-
-// 1970-01-01 was a Thursday, so weekday 3 when Monday is 0.
-let jan1_weekday = (jan1 + 3) % 7
-
-// The ISO week of a day is the week of the Thursday in it: the n-th Thursday of a year is in
-// week n, so a Thursday on day 0-6 is in week 1. day can be outside the year.
-def calendar_week(day):
-    var thursday = day - (jan1_weekday + day) % 7 + 3
-    if thursday < 0: thursday += days_in_year(year - 1)
-    elif thursday >= days_in_year(year): thursday -= days_in_year(year)
-    return thursday / 7 + 1
-
-def weekday_color(i, other):
-    return if i == 5: saturday_color elif i == 6: sunday_color else: other
-
-def set_cell(col, row, text, background, stylebits):
-    ts.goto_column_row(col, row)
-    ts.set_text(text)
-    ts.set_text_alignment(2)
-    ts.set_background_color(background)
-    ts.set_style_bits(stylebits)
-    ts.goto_parent()
-
-ts.new_document(3, 4)
-ts.goto_root()
-var first = 0  // Day of the year of the first day of the month.
-for(12) m:
-    let days = days_in_month(year, m)
-    let offset = (jan1_weekday + first) % 7
-    let weeks = (offset + days + 6) / 7
-    ts.goto_child(m)
-    ts.set_text("{month_names[m]} {year}")
-    ts.set_style_bits(1)
-    ts.create_grid(8, weeks + 1)
-    set_cell(0, 0, "CW", header_color, 1)
-    for(day_names) name, i: set_cell(i + 1, 0, name, weekday_color(i, header_color), 1)
-    for(weeks) w:
-        set_cell(0, w + 1, string(calendar_week(first + w * 7 - offset)), header_color, 0)
-        for(7) i:
-            let d = w * 7 + i - offset
-            if d >= 0 and d < days:
-                set_cell(i + 1, w + 1, string(d + 1), weekday_color(i, color_white),
-                         if first + d == today: 1 else: 0)
-    ts.goto_parent()
-    first += days
-ts.set_status_message("Created the calendar of {year}")
-```
-
-### Calendar of any year
-
-This Lobster script creates a calendar of a year in a new TreeSheets document. The 12 months are laid out in a 3×4 grid, and each month is a sub-grid with:
+This Lobster script creates a calendar in a new TreeSheets document. The 12 months of a year are laid out in a 3×4 grid, and each month is a sub-grid with:
 
 - the ISO 8601 calendar week (CW) in front of every week, so the first days of January can belong to the last week of the previous year
 - weeks starting on Monday
 - Saturdays in light orange and Sundays in light red
 - today's date in bold
 
-By default it creates the calendar of the current year. For another year, change the `year` line at the top of the script, e.g. `let year = 2030`.
+Two settings at the top of the script choose the years:
+
+- `year`: the year of the calendar, e.g. `let year = 2030`, or `0` for the current year
+- `years`: how many years to add after `year` (e.g. `2` for this year and the next two), before it (e.g. `-2` for the two previous years and this year), or `0` for just `year`. With more than one year, the years are placed one below the other.
 
 To use it, save the script as `Calendar.lobster` and run it with **Script > Run...**, or add it to the Script menu with **Script > Add...** (Ctrl+Alt+L). The month and weekday names are in two arrays at the top of the script, so they are easy to translate, and the colors are defined right below them.
 
 ```lobster
-// This example script creates a calendar of a year in a new document.
+// This example script creates a calendar of one or more years in a new document.
 
 // Each month is a grid with the ISO 8601 calendar week (CW) in front of every week, Saturdays and
 // Sundays are colorized, and today is bold.
@@ -261,6 +176,8 @@ import std
 import color
 
 let year = 0  // The year of the calendar, e.g. 2030, or 0 for the current year.
+// How many years to add after (e.g. 2) or before (e.g. -2) year, or 0 for just year.
+let years = 0
 
 let month_names = [ "January", "February", "March", "April", "May", "June", "July", "August",
                     "September", "October", "November", "December" ]
@@ -274,6 +191,11 @@ def days_in_year(y): return if is_leap(y): 366 else: 365
 def days_in_month(y, m): return [ 31, if is_leap(y): 29 else: 28, 31, 30, 31, 30, 31, 31, 30, 31,
                                    30, 31 ][m]
 
+// The weekday of January 1st (Monday is 0), with Gauss's algorithm.
+def jan1_weekday(y):
+    let y1 = y - 1
+    return (y1 % 4 * 5 + y1 % 100 * 4 + y1 % 400 * 6) % 7
+
 // Find the current year and the day of the year (0 = January 1st) of today, counting from
 // 1970-01-01.
 var this_year = 1970
@@ -281,19 +203,13 @@ var today = ts.get_current_time() / 86400000
 while today >= days_in_year(this_year):
     today -= days_in_year(this_year)
     this_year++
-let cal_year = if year > 0: year else: this_year
-if cal_year != this_year: today = -1
-
-// The weekday of January 1st (Monday is 0), with Gauss's algorithm.
-let y1 = cal_year - 1
-let jan1_weekday = (y1 % 4 * 5 + y1 % 100 * 4 + y1 % 400 * 6) % 7
 
 // The ISO week of a day is the week of the Thursday in it: the n-th Thursday of a year is in
 // week n, so a Thursday on day 0-6 is in week 1. day can be outside the year.
-def calendar_week(day):
-    var thursday = day - (jan1_weekday + day) % 7 + 3
-    if thursday < 0: thursday += days_in_year(cal_year - 1)
-    elif thursday >= days_in_year(cal_year): thursday -= days_in_year(cal_year)
+def calendar_week(y, day):
+    var thursday = day - (jan1_weekday(y) + day) % 7 + 3
+    if thursday < 0: thursday += days_in_year(y - 1)
+    elif thursday >= days_in_year(y): thursday -= days_in_year(y)
     return thursday / 7 + 1
 
 def weekday_color(i, other):
@@ -307,29 +223,49 @@ def set_cell(col, row, text, background, stylebits):
     ts.set_style_bits(stylebits)
     ts.goto_parent()
 
-ts.new_document(3, 4)
-ts.goto_root()
-var first = 0  // Day of the year of the first day of the month.
-for(12) m:
-    let days = days_in_month(cal_year, m)
-    let offset = (jan1_weekday + first) % 7
-    let weeks = (offset + days + 6) / 7
-    ts.goto_child(m)
-    ts.set_text("{month_names[m]} {cal_year}")
-    ts.set_style_bits(1)
-    ts.create_grid(8, weeks + 1)
-    set_cell(0, 0, "CW", header_color, 1)
-    for(day_names) name, i: set_cell(i + 1, 0, name, weekday_color(i, header_color), 1)
-    for(weeks) w:
-        set_cell(0, w + 1, string(calendar_week(first + w * 7 - offset)), header_color, 0)
-        for(7) i:
-            let d = w * 7 + i - offset
-            if d >= 0 and d < days:
-                set_cell(i + 1, w + 1, string(d + 1), weekday_color(i, color_white),
-                         if first + d == today: 1 else: 0)
-    ts.goto_parent()
-    first += days
-ts.set_status_message("Created the calendar of {cal_year}")
+// Fills the 3 x 4 grid of the current cell with the months of year y.
+def create_months(y):
+    let today_of_y = if y == this_year: today else: -1
+    var first = 0  // Day of the year of the first day of the month.
+    for(12) m:
+        let days = days_in_month(y, m)
+        let offset = (jan1_weekday(y) + first) % 7
+        let weeks = (offset + days + 6) / 7
+        ts.goto_child(m)
+        ts.set_text("{month_names[m]} {y}")
+        ts.set_style_bits(1)
+        ts.create_grid(8, weeks + 1)
+        set_cell(0, 0, "CW", header_color, 1)
+        for(day_names) name, i: set_cell(i + 1, 0, name, weekday_color(i, header_color), 1)
+        for(weeks) w:
+            set_cell(0, w + 1, string(calendar_week(y, first + w * 7 - offset)), header_color, 0)
+            for(7) i:
+                let d = w * 7 + i - offset
+                if d >= 0 and d < days:
+                    set_cell(i + 1, w + 1, string(d + 1), weekday_color(i, color_white),
+                             if first + d == today_of_y: 1 else: 0)
+        ts.goto_parent()
+        first += days
+
+let first_year = (if year > 0: year else: this_year) + min(years, 0)
+let count = abs(years) + 1
+if count == 1:
+    ts.new_document(3, 4)
+    ts.goto_root()
+    create_months(first_year)
+    ts.set_status_message("Created the calendar of {first_year}")
+else:
+    // One year below the other, each with its 3 x 4 grid of months.
+    ts.new_document(1, count)
+    ts.goto_root()
+    for(count) i:
+        ts.goto_child(i)
+        ts.set_text(string(first_year + i))
+        ts.set_style_bits(1)
+        ts.create_grid(3, 4)
+        create_months(first_year + i)
+        ts.goto_parent()
+    ts.set_status_message("Created the calendar of {first_year} to {first_year + count - 1}")
 ```
 
 
