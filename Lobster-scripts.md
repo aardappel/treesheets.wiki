@@ -152,23 +152,6 @@ ts.select()
 
 ### Calendar of one or more years
 
-This Lobster script creates a calendar in a new TreeSheets document. The 12 months of a year are laid out in a 3×4 grid, and each month is a sub-grid with:
-
-- the ISO 8601 calendar week (CW) in front of every week, so the first days of January can belong to the last week of the previous year
-- weeks starting on Monday
-- Saturdays in light orange and Sundays in light red
-- today's date in bold
-
-Two settings at the top of the script choose the years:
-
-- `year`: the year of the calendar, e.g. `let year = 2030`, or `0` for the current year
-- `years`: how many years to add after `year` (e.g. `2` for this year and the next two), before it (e.g. `-2` for the two previous years and this year), or `0` for just `year`. With more than one year, the years are placed one below the other.
-
-To use it, save the script as `Calendar.lobster` and run it with **Script > Run...**, or add it to the Script menu with **Script > Add...** (Ctrl+Alt+L). The month and weekday names are in two arrays at the top of the script, so they are easy to translate, and the colors are defined right below them.
-
-```lobster
-## Calendar of one or more years
-
 This Lobster script creates a calendar in a new TreeSheets document. The 12 months of a year are laid out in a grid (3×4 by default), and each month is a sub-grid with:
 
 - the ISO 8601 calendar week (CW) in front of every week, so the first days of January can belong to the last week of the previous year
