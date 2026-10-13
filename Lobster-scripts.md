@@ -238,7 +238,7 @@ for(12) m:
 ts.set_status_message("Created the calendar of {year}")
 ```
 
-## Calendar of any year
+### Calendar of any year
 
 This Lobster script creates a calendar of a year in a new TreeSheets document. The 12 months are laid out in a 3×4 grid, and each month is a sub-grid with:
 
