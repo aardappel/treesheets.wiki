@@ -124,7 +124,7 @@ Change the format string to your liking (it takes the usual strftime codes, e.g.
 
 <img width="142" height="74" alt="image" src="https://github.com/user-attachments/assets/cd09fa82-f157-409e-95b3-5cc6bcf921a3" />
 
-```
+```lobster
 ts.goto_selection()
 var date = date_time_string_format("%d.%m.%Y")
 // ts.set_style_bits(4)
