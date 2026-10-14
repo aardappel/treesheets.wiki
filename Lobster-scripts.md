@@ -167,6 +167,8 @@ Three settings at the top of the script choose the years and the layout:
 
 To use it, run it with **Script > Run Code...** (TreeSheets 2.11 or newer): paste it there and press **Run**, or save it with **Save and Add to Menu** to keep it in the Script menu. You can also save it as `Calendar.lobster` and use **Script > Run File...** or **Script > Add to Menu...**. The month and weekday names are in two arrays at the top of the script, so they are easy to translate, and the colors are defined right below them.
 
+<img width="761" height="700" alt="image" src="https://github.com/user-attachments/assets/50bc1c5e-15d5-4f0e-b314-be218f98abbb" />
+
 ```lobster
 // This example script creates a calendar of one or more years in a new document.
 
