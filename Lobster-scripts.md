@@ -156,6 +156,8 @@ Shows the number of words in the whole document and in the selected cell (with i
 
 Add it with **Script > Add to Menu...**, and bind a key to it with **Options > Key bindings...** if you use it often.
 
+<img width="998" height="172" alt="image" src="https://github.com/user-attachments/assets/279bcb3c-99d3-4e4c-ab5f-23e8eab7eec5" />
+
 ```lobster
 // Shows the number of words in the document and in the selected cell (with its sub-grids).
 
