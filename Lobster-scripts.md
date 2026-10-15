@@ -150,6 +150,38 @@ ts.set_text(time)
 ts.select()
 ```
 
+### `Word count.lobster`
+
+Shows the number of words in the whole document and in the selected cell (with its sub-grids) in the status bar. A word is a run of characters without spaces, tabs or line breaks. Source: [#1447](https://github.com/aardappel/treesheets/issues/1447)
+
+Add it with **Script > Add to Menu...**, and bind a key to it with **Options > Key bindings...** if you use it often.
+
+```lobster
+// Shows the number of words in the document and in the selected cell (with its sub-grids).
+
+import std
+
+def count_words() -> int:
+    var words = 0
+    var inword = false
+    for(ts.get_text()) c:
+        let space = c == ' ' or c == '\t' or c == '\n' or c == '\r'
+        if not space and not inword: words++
+        inword = not space
+    for(ts.num_children()) i:
+        ts.goto_child(i)
+        words += count_words()
+        ts.goto_parent()
+    return words
+
+let total = count_words()
+if ts.has_selection():
+    ts.goto_selection()
+    ts.set_status_message("Words: {total} in the document, {count_words()} in the selected cell")
+else:
+    ts.set_status_message("Words: {total} in the document")
+```
+
 ### Calendar of one or more years
 
 This Lobster script creates a calendar in a new TreeSheets document. The 12 months of a year are laid out in a grid (3×4 by default), and each month is a sub-grid with:
