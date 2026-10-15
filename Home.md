@@ -1,3 +1,3 @@
-Welcome to the treesheets wiki!
+Welcome to the TreeSheets wiki! Here you can find some useful resources like example scripts.
 
 * [[Lobster scripts]] - Lobster scripts contributed by users
