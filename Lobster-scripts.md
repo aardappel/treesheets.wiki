@@ -320,7 +320,7 @@ It has the same `year`, `years` and `columns` settings as the calendar above, pl
 - `entries`: how many empty rows each day gets below the headings, e.g. `3`
 - `entry_names`: the headings of the day's sub-grid; add, remove or rename them to change its columns (e.g. `[ "Time", "What" ]`)
 
-Run it the same way as the calendar above. A year with a sub-grid on every day is large, so zoom in on a month (**View > Zoom in**, or scroll with Ctrl) to fill it in.
+Run it the same way as the calendar above. A year with a sub-grid on every day is large, so zoom in on a month (**View > Zoom In**, or Ctrl+mouse wheel) to fill it in.
 
 <img width="756" height="305" alt="image" src="https://raw.githubusercontent.com/wiki/aardappel/treesheets/images/calendar-planner.png" />
 
