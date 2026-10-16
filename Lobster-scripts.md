@@ -310,3 +310,137 @@ else:
 
 
 
+
+### Calendar with a planner on each day
+
+A variant of the calendar above: every day also gets a sub-grid with the headings **From**, **Until**, **Location** and **Action** and a few empty rows below them, to plan appointments right in the calendar. The day's sub-grid takes the day's color, so weekends stay colorized.
+
+It has the same `year`, `years` and `columns` settings as the calendar above, plus:
+
+- `entries`: how many empty rows each day gets below the headings, e.g. `3`
+- `entry_names`: the headings of the day's sub-grid; add, remove or rename them to change its columns (e.g. `[ "Time", "What" ]`)
+
+Run it the same way as the calendar above. A year with a sub-grid on every day is large, so zoom in on a month (**View > Zoom in**, or scroll with Ctrl) to fill it in.
+
+<img width="756" height="305" alt="image" src="https://raw.githubusercontent.com/wiki/aardappel/treesheets/images/calendar-planner.png" />
+
+```lobster
+// This example script creates a planner calendar of one or more years in a new document.
+
+// Each month is a grid with the ISO 8601 calendar week (CW) in front of every week, Saturdays and
+// Sundays are colorized, and today is bold. Every day has a sub-grid with the columns From, Until,
+// Location and Action to fill in.
+
+import std
+import color
+
+let year = 0  // The year of the calendar, e.g. 2030, or 0 for the current year.
+// How many years to add after (e.g. 2) or before (e.g. -2) year, or 0 for just year.
+let years = 0
+let columns = 3  // How many months side by side, e.g. 3 for a grid of 3 x 4 months.
+let entries = 3  // How many empty rows below the headings of every day.
+
+let month_names = [ "January", "February", "March", "April", "May", "June", "July", "August",
+                    "September", "October", "November", "December" ]
+let day_names = [ "Mo", "Tu", "We", "Th", "Fr", "Sa", "Su" ]
+let entry_names = [ "From", "Until", "Location", "Action" ]
+let header_color = color { 0.85, 0.85, 0.85, 1.0 }
+let saturday_color = color { 1.0, 0.9, 0.75, 1.0 }
+let sunday_color = color { 1.0, 0.75, 0.75, 1.0 }
+
+def is_leap(y): return y % 4 == 0 and y % 100 != 0 or y % 400 == 0
+def days_in_year(y): return if is_leap(y): 366 else: 365
+def days_in_month(y, m): return [ 31, if is_leap(y): 29 else: 28, 31, 30, 31, 30, 31, 31, 30, 31,
+                                   30, 31 ][m]
+
+// The weekday of January 1st (Monday is 0), with Gauss's algorithm.
+def jan1_weekday(y):
+    let y1 = y - 1
+    return (y1 % 4 * 5 + y1 % 100 * 4 + y1 % 400 * 6) % 7
+
+// Find the current year and the day of the year (0 = January 1st) of today, counting from
+// 1970-01-01.
+var this_year = 1970
+var today = ts.get_current_time() / 86400000
+while today >= days_in_year(this_year):
+    today -= days_in_year(this_year)
+    this_year++
+
+// The ISO week of a day is the week of the Thursday in it: the n-th Thursday of a year is in
+// week n, so a Thursday on day 0-6 is in week 1. day can be outside the year.
+def calendar_week(y, day):
+    var thursday = day - (jan1_weekday(y) + day) % 7 + 3
+    if thursday < 0: thursday += days_in_year(y - 1)
+    elif thursday >= days_in_year(y): thursday -= days_in_year(y)
+    return thursday / 7 + 1
+
+def weekday_color(i, other):
+    return if i == 5: saturday_color elif i == 6: sunday_color else: other
+
+// Sets the cell at col, row and leaves it as the current cell.
+def enter_cell(col, row, text, background, stylebits):
+    ts.goto_column_row(col, row)
+    ts.set_text(text)
+    ts.set_text_alignment(2)
+    ts.set_background_color(background)
+    ts.set_style_bits(stylebits)
+
+def set_cell(col, row, text, background, stylebits):
+    enter_cell(col, row, text, background, stylebits)
+    ts.goto_parent()
+
+// Adds the sub-grid with the headings and empty entries to the current day.
+def create_entries(background):
+    ts.create_grid(entry_names.length, entries + 1)
+    for(entry_names) name, i: set_cell(i, 0, name, header_color, 1)
+    for(entries) r:
+        for(entry_names.length) i: set_cell(i, r + 1, "", background, 0)
+
+// Fills the grid of the current cell with the months of year y.
+def create_months(y):
+    let today_of_y = if y == this_year: today else: -1
+    var first = 0  // Day of the year of the first day of the month.
+    for(12) m:
+        let days = days_in_month(y, m)
+        let offset = (jan1_weekday(y) + first) % 7
+        let weeks = (offset + days + 6) / 7
+        ts.goto_child(m)
+        ts.set_text("{month_names[m]} {y}")
+        ts.set_style_bits(1)
+        ts.create_grid(8, weeks + 1)
+        set_cell(0, 0, "CW", header_color, 1)
+        for(day_names) name, i: set_cell(i + 1, 0, name, weekday_color(i, header_color), 1)
+        for(weeks) w:
+            set_cell(0, w + 1, string(calendar_week(y, first + w * 7 - offset)), header_color, 0)
+            for(7) i:
+                let d = w * 7 + i - offset
+                if d >= 0 and d < days:
+                    let background = weekday_color(i, color_white)
+                    enter_cell(i + 1, w + 1, string(d + 1), background,
+                               if first + d == today_of_y: 1 else: 0)
+                    create_entries(background)
+                    ts.goto_parent()
+        ts.goto_parent()
+        first += days
+
+let month_rows = (12 + columns - 1) / columns
+let first_year = (if year > 0: year else: this_year) + min(years, 0)
+let count = abs(years) + 1
+if count == 1:
+    ts.new_document(columns, month_rows)
+    ts.goto_root()
+    create_months(first_year)
+    ts.set_status_message("Created the planner of {first_year}")
+else:
+    // One year below the other, each with its grid of months.
+    ts.new_document(1, count)
+    ts.goto_root()
+    for(count) i:
+        ts.goto_child(i)
+        ts.set_text(string(first_year + i))
+        ts.set_style_bits(1)
+        ts.create_grid(columns, month_rows)
+        create_months(first_year + i)
+        ts.goto_parent()
+    ts.set_status_message("Created the planner of {first_year} to {first_year + count - 1}")
+```
