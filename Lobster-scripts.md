@@ -184,6 +184,46 @@ else:
     ts.set_status_message("Words: {total} in the document")
 ```
 
+### `Uncheck Selection.lobster`
+
+Unticks every todo checkbox (☑ → ☐) in the selected cells and in everything nested inside them, e.g. to reset a checklist for the next use. Cells outside the selection and open checkboxes stay as they are, and the status bar shows how many checkboxes were unticked. Todo checkboxes (**Edit > Text Style > Toggle todo checkbox**, Ctrl+Shift+X) are available from TreeSheets 2.23.0 on.
+
+Add it with **Script > Add to Menu...**, and bind a key to it with **Options > Key bindings...** if you use it often.
+
+```lobster
+// Unticks every todo checkbox (☑ → ☐) in the selected cells and everything nested inside them.
+// TreeSheets stores a checkbox as the first character of the cell text: U+2610 open, U+2611 ticked.
+
+import std
+
+let ticked = "☑"
+let open = "☐"
+var count = 0
+
+def uncheck_subtree() -> void:
+    let t = ts.get_text()
+    if t.length >= ticked.length and substring(t, 0, ticked.length) == ticked:
+        ts.set_text(open + substring(t, ticked.length, t.length - ticked.length))
+        count++
+    for(ts.num_children()) i:
+        ts.goto_child(i)
+        uncheck_subtree()
+        ts.goto_parent()
+
+if ts.has_selection():
+    let size, pos = ts.selection()
+    ts.goto_selection()
+    ts.goto_parent()  // the cell whose grid holds the selection
+    for(size.y) dy:
+        for(size.x) dx:
+            ts.goto_column_row(pos.x + dx, pos.y + dy)
+            uncheck_subtree()
+            ts.goto_parent()
+    ts.set_status_message("Unchecked " + count + " checkbox(es)")
+else:
+    ts.set_status_message("Nothing selected")
+```
+
 ### Calendar of one or more years
 
 This Lobster script creates a calendar in a new TreeSheets document. The 12 months of a year are laid out in a grid (3×4 by default), and each month is a sub-grid with:
